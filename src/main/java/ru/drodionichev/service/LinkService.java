@@ -1,0 +1,54 @@
+package ru.drodionichev.service;
+
+import ru.drodionichev.model.ShortLink;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+public class LinkService {
+    private final Map<String, ShortLink> links = new LinkedHashMap<>();
+
+    public ShortLink createLink(String originalUrl, UUID ownerId, int maxClicks){
+        Instant createdAt = Instant.now();
+        Instant expiresAt = createdAt.plus(24, ChronoUnit.HOURS);
+        String shortCode = generateShortCode();
+
+        ShortLink shortLink = new ShortLink(originalUrl, shortCode, ownerId, createdAt, expiresAt, maxClicks);
+        links.put(shortCode,shortLink);
+        return shortLink;
+    }
+
+    private String generateShortCode(){
+        String shortCode = UUID.randomUUID().toString().substring(0, 8);
+        while (links.containsKey(shortCode)){
+            shortCode = UUID.randomUUID().toString().substring(0, 8);
+        }
+        return shortCode;
+    }
+
+    public ShortLink getLink(String shortCode) {
+        return links.get(shortCode);
+    }
+
+    public String resolveLink(String shortCode) {
+        ShortLink link = getLink(shortCode);
+
+        if(link == null){
+            throw new IllegalArgumentException("Ссылка не найдена");
+        }
+
+        if(link.isExpired()){
+            throw new IllegalArgumentException("Срок действия ссылки истёк");
+        }
+
+        if (link.isLimitReached()){
+            throw new IllegalArgumentException("Лимит переходов исчерпан");
+        }
+
+        link.incrementClickCount();
+        return link.getOriginalUrl();
+    }
+}
