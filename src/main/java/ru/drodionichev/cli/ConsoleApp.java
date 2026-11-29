@@ -8,7 +8,6 @@ import java.util.UUID;
 import java.awt.Desktop;
 import java.io.IOException;
 import java.net.URI;
-import ru.drodionichev.model.ShortLink;
 
 public class ConsoleApp {
     private final LinkService linkService = new LinkService();

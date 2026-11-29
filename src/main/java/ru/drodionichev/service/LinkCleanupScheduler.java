@@ -14,15 +14,12 @@ public class LinkCleanupScheduler {
         this.storage = storage;
     }
 
-    public void start(){
+    public void start() {
         scheduler.scheduleAtFixedRate(storage::removeExpiredLinks, 0, 1, TimeUnit.MINUTES);
     }
 
-    public void stop(){
+    public void stop() {
         scheduler.shutdown();
     }
-
-
-
 
 }
