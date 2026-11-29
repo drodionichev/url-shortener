@@ -3,6 +3,7 @@ package ru.drodionichev.service;
 import org.junit.jupiter.api.Test;
 import ru.drodionichev.model.ShortLink;
 
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -168,5 +169,15 @@ class LinkServiceTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> linkService.createLink("https://google.com", ownerId, -1));
+    }
+
+    @Test
+    void shouldSetExpirationTimeFromConfig() {
+        LinkService linkService = new LinkService();
+        UUID ownerId = UUID.randomUUID();
+
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 2);
+
+        assertEquals(24, ChronoUnit.HOURS.between(link.getCreatedAt(), link.getExpiresAt()));
     }
 }

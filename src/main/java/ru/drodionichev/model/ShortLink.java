@@ -68,4 +68,12 @@ public class ShortLink {
     public int getClickCount(){
         return clickCount;
     }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getExpiresAt() {
+        return expiresAt;
+    }
 }

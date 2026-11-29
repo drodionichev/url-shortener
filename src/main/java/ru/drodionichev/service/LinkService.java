@@ -1,5 +1,6 @@
 package ru.drodionichev.service;
 
+import ru.drodionichev.config.AppConfig;
 import ru.drodionichev.model.ShortLink;
 import ru.drodionichev.storage.LinkStorage;
 
@@ -10,6 +11,9 @@ import java.util.UUID;
 
 public class LinkService {
     private final LinkStorage storage = new LinkStorage();
+    private final AppConfig appConfig = new AppConfig();
+    private final LinkCleanupScheduler cleanupScheduler =
+            new LinkCleanupScheduler(storage);
 
     public ShortLink createLink(String originalUrl, UUID ownerId, int maxClicks) {
         validateUrl(originalUrl);
@@ -23,7 +27,7 @@ public class LinkService {
         }
 
         Instant createdAt = Instant.now();
-        Instant expiresAt = createdAt.plus(24, ChronoUnit.HOURS);
+        Instant expiresAt = createdAt.plus(appConfig.getTtlHours(), ChronoUnit.HOURS);
         String shortCode = generateShortCode();
 
         ShortLink shortLink = new ShortLink(originalUrl, shortCode, ownerId, createdAt, expiresAt, maxClicks);
@@ -107,5 +111,13 @@ public class LinkService {
         if (host == null) {
             throw new IllegalArgumentException("host не может быть пустым");
         }
+    }
+
+    public void startCleanup() {
+        cleanupScheduler.start();
+    }
+
+    public void stopCleanup() {
+        cleanupScheduler.stop();
     }
 }
