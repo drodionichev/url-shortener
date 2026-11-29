@@ -93,4 +93,38 @@ class LinkServiceTest {
 
         assertEquals("https://google.com",resolvedUrl);
     }
+
+    @Test
+    void shouldUpdateMaxClicksForOwner() {
+        LinkService linkService = new LinkService();
+        UUID ownerId = UUID.randomUUID();
+        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
+
+        linkService.updateMaxClicks(link.getShortCode(), ownerId, 5);
+
+        assertEquals(5,link.getMaxClicks());
+    }
+
+    @Test
+    void shouldNotUpdateMaxClicksForAnotherUser() {
+        LinkService linkService = new LinkService();
+        UUID ownerId = UUID.randomUUID();
+        UUID anotherOwnerId = UUID.randomUUID();
+        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
+
+        assertThrows(IllegalArgumentException.class,
+                () ->linkService.updateMaxClicks(link.getShortCode(), anotherOwnerId, 5));
+        assertEquals(2, link.getMaxClicks());
+    }
+
+    @Test
+    void shouldRejectInvalidMaxClicks() {
+        LinkService linkService = new LinkService();
+        UUID ownerId = UUID.randomUUID();
+        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
+
+        assertThrows(IllegalArgumentException.class,
+                () ->linkService.updateMaxClicks(link.getShortCode(), ownerId, 0));
+        assertEquals(2, link.getMaxClicks());
+    }
 }

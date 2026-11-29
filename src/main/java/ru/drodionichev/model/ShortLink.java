@@ -29,6 +29,14 @@ public class ShortLink {
         this.clickCount = 0;
     }
 
+    public void setMaxClicks(int maxClicks) {
+        if (maxClicks <= 0){
+            throw new IllegalArgumentException("Новый лимит должен быть больше 0");
+        }
+
+        this.maxClicks = maxClicks;
+    }
+
     public boolean isExpired() {
         return !Instant.now().isBefore(expiresAt);
     }

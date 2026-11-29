@@ -29,10 +29,6 @@ public class LinkService {
         return shortCode;
     }
 
-    public ShortLink getLink(String shortCode) {
-        return links.get(shortCode);
-    }
-
     public String resolveLink(String shortCode) {
         ShortLink link = getLink(shortCode);
 
@@ -50,5 +46,23 @@ public class LinkService {
 
         link.incrementClickCount();
         return link.getOriginalUrl();
+    }
+
+    public void updateMaxClicks(String shortCode, UUID ownerId, int newMaxClicks) {
+        ShortLink link = getLink(shortCode);
+        if(link == null){
+            throw new IllegalArgumentException ("Не найдена ссылка");
+        }
+
+        if (!link.getOwnerId().equals(ownerId)){
+            throw new IllegalArgumentException("Вы не владелец ссылки");
+        }
+
+        link.setMaxClicks(newMaxClicks);
+
+    }
+
+    public ShortLink getLink(String shortCode) {
+        return links.get(shortCode);
     }
 }
