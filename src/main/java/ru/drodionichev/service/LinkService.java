@@ -3,6 +3,7 @@ package ru.drodionichev.service;
 import ru.drodionichev.model.ShortLink;
 import ru.drodionichev.storage.LinkStorage;
 
+import java.net.URI;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
@@ -10,7 +11,17 @@ import java.util.UUID;
 public class LinkService {
     private final LinkStorage storage = new LinkStorage();
 
-    public ShortLink createLink(String originalUrl, UUID ownerId, int maxClicks){
+    public ShortLink createLink(String originalUrl, UUID ownerId, int maxClicks) {
+        validateUrl(originalUrl);
+
+        if (ownerId == null) {
+            throw new IllegalArgumentException("Владелец не может быть пустым");
+        }
+
+        if (maxClicks <= 0) {
+            throw new IllegalArgumentException("Лимит должен быть больше нуля");
+        }
+
         Instant createdAt = Instant.now();
         Instant expiresAt = createdAt.plus(24, ChronoUnit.HOURS);
         String shortCode = generateShortCode();
@@ -20,9 +31,9 @@ public class LinkService {
         return shortLink;
     }
 
-    private String generateShortCode(){
+    private String generateShortCode() {
         String shortCode = UUID.randomUUID().toString().substring(0, 8);
-        while (storage.exists(shortCode)){
+        while (storage.exists(shortCode)) {
             shortCode = UUID.randomUUID().toString().substring(0, 8);
         }
         return shortCode;
@@ -31,15 +42,15 @@ public class LinkService {
     public String resolveLink(String shortCode) {
         ShortLink link = storage.findByCode(shortCode);
 
-        if(link == null){
+        if (link == null) {
             throw new IllegalArgumentException("Ссылка не найдена");
         }
 
-        if(link.isExpired()){
+        if (link.isExpired()) {
             throw new IllegalArgumentException("Срок действия ссылки истёк");
         }
 
-        if (link.isLimitReached()){
+        if (link.isLimitReached()) {
             throw new IllegalArgumentException("Лимит переходов исчерпан");
         }
 
@@ -60,11 +71,11 @@ public class LinkService {
 
     private ShortLink getOwnedLink(String shortCode, UUID ownerId) {
         ShortLink link = storage.findByCode(shortCode);
-        if(link == null){
-            throw new IllegalArgumentException ("Не найдена ссылка");
+        if (link == null) {
+            throw new IllegalArgumentException("Не найдена ссылка");
         }
 
-        if (!link.getOwnerId().equals(ownerId)){
+        if (!link.getOwnerId().equals(ownerId)) {
             throw new IllegalArgumentException("Вы не владелец ссылки");
         }
 
@@ -75,5 +86,26 @@ public class LinkService {
 
     public ShortLink getLink(String shortCode) {
         return storage.findByCode(shortCode);
+    }
+
+    private void validateUrl(String originalUrl) {
+        if (originalUrl == null || originalUrl.isBlank()) {
+            throw new IllegalArgumentException("URL не может быть пустым");
+        }
+
+        URI uri = URI.create(originalUrl);
+
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+
+
+        if (scheme == null ||
+                (!scheme.equalsIgnoreCase("http") && !scheme.equalsIgnoreCase("https"))) {
+            throw new IllegalArgumentException("Поддерживаются только HTTP и HTTPS");
+        }
+
+        if (host == null) {
+            throw new IllegalArgumentException("host не может быть пустым");
+        }
     }
 }

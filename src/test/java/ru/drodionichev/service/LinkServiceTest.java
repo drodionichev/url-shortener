@@ -14,7 +14,7 @@ class LinkServiceTest {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
 
-        ShortLink link = linkService.createLink("https://google.com", ownerId,3);
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 3);
 
         assertEquals("https://google.com", link.getOriginalUrl());
     }
@@ -24,7 +24,7 @@ class LinkServiceTest {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
 
-        ShortLink link = linkService.createLink("https://google.com", ownerId,3);
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 3);
 
         assertEquals(ownerId, link.getOwnerId());
     }
@@ -34,7 +34,7 @@ class LinkServiceTest {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
 
-        ShortLink link = linkService.createLink("https://google.com", ownerId,3);
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 3);
 
         assertEquals(3, link.getMaxClicks());
     }
@@ -44,17 +44,17 @@ class LinkServiceTest {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
 
-        ShortLink link = linkService.createLink("https://google.com", ownerId,3);
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 3);
 
         assertEquals(8, link.getShortCode().length());
     }
 
     @Test
-    void shouldIncrementClickCountAfterResolve(){
+    void shouldIncrementClickCountAfterResolve() {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
 
-        ShortLink link = linkService.createLink("https://google.com", ownerId,3);
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 3);
         linkService.resolveLink(link.getShortCode());
 
         assertEquals(1, link.getClickCount());
@@ -65,12 +65,12 @@ class LinkServiceTest {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
 
-        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 2);
         linkService.resolveLink(link.getShortCode());
         linkService.resolveLink(link.getShortCode());
 
         assertThrows(IllegalArgumentException.class,
-                () ->linkService.resolveLink(link.getShortCode()));
+                () -> linkService.resolveLink(link.getShortCode()));
         assertEquals(2, link.getClickCount());
     }
 
@@ -79,7 +79,7 @@ class LinkServiceTest {
         LinkService linkService = new LinkService();
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                () ->linkService.resolveLink("unknown123"));
+                () -> linkService.resolveLink("unknown123"));
         assertEquals("Ссылка не найдена", exception.getMessage());
     }
 
@@ -88,21 +88,21 @@ class LinkServiceTest {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
 
-        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 2);
         String resolvedUrl = linkService.resolveLink(link.getShortCode());
 
-        assertEquals("https://google.com",resolvedUrl);
+        assertEquals("https://google.com", resolvedUrl);
     }
 
     @Test
     void shouldUpdateMaxClicksForOwner() {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
-        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 2);
 
         linkService.updateMaxClicks(link.getShortCode(), ownerId, 5);
 
-        assertEquals(5,link.getMaxClicks());
+        assertEquals(5, link.getMaxClicks());
     }
 
     @Test
@@ -110,10 +110,10 @@ class LinkServiceTest {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
         UUID anotherOwnerId = UUID.randomUUID();
-        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 2);
 
         assertThrows(IllegalArgumentException.class,
-                () ->linkService.updateMaxClicks(link.getShortCode(), anotherOwnerId, 5));
+                () -> linkService.updateMaxClicks(link.getShortCode(), anotherOwnerId, 5));
         assertEquals(2, link.getMaxClicks());
     }
 
@@ -121,10 +121,10 @@ class LinkServiceTest {
     void shouldRejectInvalidMaxClicks() {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
-        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 2);
 
         assertThrows(IllegalArgumentException.class,
-                () ->linkService.updateMaxClicks(link.getShortCode(), ownerId, 0));
+                () -> linkService.updateMaxClicks(link.getShortCode(), ownerId, 0));
         assertEquals(2, link.getMaxClicks());
     }
 
@@ -132,9 +132,9 @@ class LinkServiceTest {
     void shouldDeleteLinkForOwner() {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
-        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 2);
 
-        linkService.deleteLink(link.getShortCode(),ownerId);
+        linkService.deleteLink(link.getShortCode(), ownerId);
 
         assertNull(linkService.getLink(link.getShortCode()));
     }
@@ -144,12 +144,29 @@ class LinkServiceTest {
         LinkService linkService = new LinkService();
         UUID ownerId = UUID.randomUUID();
         UUID anotherOwnerId = UUID.randomUUID();
-        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
-        String resolvedUrl = linkService.resolveLink(link.getShortCode());
+        ShortLink link = linkService.createLink("https://google.com", ownerId, 2);
 
         assertThrows(IllegalArgumentException.class,
-                () ->linkService.deleteLink(link.getShortCode(),anotherOwnerId));
+                () -> linkService.deleteLink(link.getShortCode(), anotherOwnerId));
 
         assertNotNull(linkService.getLink(link.getShortCode()));
+    }
+
+    @Test
+    void shouldRejectInvalidUrl() {
+        LinkService linkService = new LinkService();
+        UUID ownerId = UUID.randomUUID();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> linkService.createLink("hello", ownerId, 2));
+    }
+
+    @Test
+    void shouldRejectNegativeMaxClicks() {
+        LinkService linkService = new LinkService();
+        UUID ownerId = UUID.randomUUID();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> linkService.createLink("https://google.com", ownerId, -1));
     }
 }
