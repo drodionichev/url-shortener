@@ -49,6 +49,17 @@ public class LinkService {
     }
 
     public void updateMaxClicks(String shortCode, UUID ownerId, int newMaxClicks) {
+        ShortLink link = getOwnedLink(shortCode, ownerId);
+        link.setMaxClicks(newMaxClicks);
+
+    }
+
+    public void deleteLink(String shortCode, UUID ownerId) {
+        getOwnedLink(shortCode, ownerId);
+        links.remove(shortCode);
+    }
+
+    private ShortLink getOwnedLink(String shortCode, UUID ownerId) {
         ShortLink link = getLink(shortCode);
         if(link == null){
             throw new IllegalArgumentException ("Не найдена ссылка");
@@ -58,8 +69,7 @@ public class LinkService {
             throw new IllegalArgumentException("Вы не владелец ссылки");
         }
 
-        link.setMaxClicks(newMaxClicks);
-
+        return link;
     }
 
     public ShortLink getLink(String shortCode) {

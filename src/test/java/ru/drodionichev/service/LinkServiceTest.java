@@ -127,4 +127,29 @@ class LinkServiceTest {
                 () ->linkService.updateMaxClicks(link.getShortCode(), ownerId, 0));
         assertEquals(2, link.getMaxClicks());
     }
+
+    @Test
+    void shouldDeleteLinkForOwner() {
+        LinkService linkService = new LinkService();
+        UUID ownerId = UUID.randomUUID();
+        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
+
+        linkService.deleteLink(link.getShortCode(),ownerId);
+
+        assertNull(linkService.getLink(link.getShortCode()));
+    }
+
+    @Test
+    void shouldNotDeleteLinkForAnotherUser() {
+        LinkService linkService = new LinkService();
+        UUID ownerId = UUID.randomUUID();
+        UUID anotherOwnerId = UUID.randomUUID();
+        ShortLink link = linkService.createLink("https://google.com", ownerId,2);
+        String resolvedUrl = linkService.resolveLink(link.getShortCode());
+
+        assertThrows(IllegalArgumentException.class,
+                () ->linkService.deleteLink(link.getShortCode(),anotherOwnerId));
+
+        assertNotNull(linkService.getLink(link.getShortCode()));
+    }
 }
